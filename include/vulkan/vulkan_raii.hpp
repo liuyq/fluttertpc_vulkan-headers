@@ -879,6 +879,10 @@ namespace VULKAN_HPP_NAMESPACE
           PFN_vkGetDeviceGroupSurfacePresentModesKHR( vkGetDeviceProcAddr( device, "vkGetDeviceGroupSurfacePresentModesKHR" ) );
         vkAcquireNextImage2KHR = PFN_vkAcquireNextImage2KHR( vkGetDeviceProcAddr( device, "vkAcquireNextImage2KHR" ) );
 
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+        vkQueueSignalReleaseImageOHOS  = PFN_vkQueueSignalReleaseImageOHOS( vkGetDeviceProcAddr( device, "vkQueueSignalReleaseImageOHOS" ) );
+#endif   /*VK_USE_PLATFORM_OHOS_KHR*/
+
         //=== VK_KHR_display_swapchain ===
         vkCreateSharedSwapchainsKHR = PFN_vkCreateSharedSwapchainsKHR( vkGetDeviceProcAddr( device, "vkCreateSharedSwapchainsKHR" ) );
 
@@ -1077,6 +1081,14 @@ namespace VULKAN_HPP_NAMESPACE
         vkGetMemoryAndroidHardwareBufferANDROID =
           PFN_vkGetMemoryAndroidHardwareBufferANDROID( vkGetDeviceProcAddr( device, "vkGetMemoryAndroidHardwareBufferANDROID" ) );
 #  endif /*VK_USE_PLATFORM_ANDROID_KHR*/
+
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+      //=== VK_OHOS_external_memory ===
+      vkGetNativeBufferPropertiesOHOS =
+        PFN_vkGetNativeBufferPropertiesOHOS( vkGetDeviceProcAddr( device, "vkGetNativeBufferPropertiesOHOS" ) );
+      vkGetMemoryNativeBufferOHOS =
+        PFN_vkGetMemoryNativeBufferOHOS( vkGetDeviceProcAddr( device, "vkGetMemoryNativeBufferOHOS" ) );
+#endif /*VK_USE_PLATFORM_OHOS_KHR*/
 
 #  if defined( VK_ENABLE_BETA_EXTENSIONS )
         //=== VK_AMDX_shader_enqueue ===
@@ -1929,6 +1941,10 @@ namespace VULKAN_HPP_NAMESPACE
       PFN_vkGetDeviceGroupSurfacePresentModesKHR vkGetDeviceGroupSurfacePresentModesKHR = 0;
       PFN_vkAcquireNextImage2KHR                 vkAcquireNextImage2KHR                 = 0;
 
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+      PFN_vkQueueSignalReleaseImageOHOS          vkQueueSignalReleaseImageOHOS          = 0;
+#endif   /*VK_USE_PLATFORM_OHOS_KHR*/
+
       //=== VK_KHR_display_swapchain ===
       PFN_vkCreateSharedSwapchainsKHR vkCreateSharedSwapchainsKHR = 0;
 
@@ -2103,6 +2119,15 @@ namespace VULKAN_HPP_NAMESPACE
       PFN_dummy vkGetAndroidHardwareBufferPropertiesANDROID_placeholder       = 0;
       PFN_dummy vkGetMemoryAndroidHardwareBufferANDROID_placeholder           = 0;
 #  endif /*VK_USE_PLATFORM_ANDROID_KHR*/
+
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+    //=== VK_OHOS_external_memory ===
+    PFN_vkGetNativeBufferPropertiesOHOS vkGetNativeBufferPropertiesOHOS     = 0;
+    PFN_vkGetMemoryNativeBufferOHOS vkGetMemoryNativeBufferOHOS     = 0;
+#else
+    PFN_dummy vkGetNativeBufferPropertiesOHOS_placeholder       = 0;
+    PFN_dummy vkGetMemoryNativeBufferOHOS_placeholder       = 0;
+#endif /*VK_USE_PLATFORM_ANDROID_KHR*/
 
 #  if defined( VK_ENABLE_BETA_EXTENSIONS )
       //=== VK_AMDX_shader_enqueue ===
@@ -4056,6 +4081,20 @@ namespace VULKAN_HPP_NAMESPACE
       VULKAN_HPP_NODISCARD struct AHardwareBuffer *
         getMemoryAndroidHardwareBufferANDROID( const VULKAN_HPP_NAMESPACE::MemoryGetAndroidHardwareBufferInfoANDROID & info ) const;
 #  endif /*VK_USE_PLATFORM_ANDROID_KHR*/
+
+#  if defined( VK_USE_PLATFORM_OHOS_KHR )
+      //=== VK_OHOS_external_memory ===
+
+      VULKAN_HPP_NODISCARD VULKAN_HPP_NAMESPACE::NativeBufferPropertiesOHOS
+                           getNativeBufferPropertiesOHOS( const struct OH_NativeBuffer & buffer ) const;
+
+      template <typename X, typename Y, typename... Z>
+      VULKAN_HPP_NODISCARD VULKAN_HPP_NAMESPACE::StructureChain<X, Y, Z...>
+                           getNativeBufferPropertiesOHOS( const struct OH_NativeBuffer & buffer ) const;
+
+      VULKAN_HPP_NODISCARD struct OH_NativeBuffer *
+        getMemoryNativeBufferOHOS( const VULKAN_HPP_NAMESPACE::MemoryGetNativeBufferInfoOHOS & info ) const;
+#  endif /*VK_USE_PLATFORM_OHOS_KHR*/
 
 #  if defined( VK_ENABLE_BETA_EXTENSIONS )
       //=== VK_AMDX_shader_enqueue ===
@@ -10252,6 +10291,11 @@ namespace VULKAN_HPP_NAMESPACE
 
       VULKAN_HPP_NODISCARD VULKAN_HPP_NAMESPACE::Result presentKHR( const VULKAN_HPP_NAMESPACE::PresentInfoKHR & presentInfo ) const;
 
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+      VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE VULKAN_HPP_NAMESPACE::Result queueSignalReleaseImageOHOS(int32_t waitSemaphoreCount, 
+            VULKAN_HPP_NAMESPACE::Semaphore *pWaitSemaphores, VULKAN_HPP_NAMESPACE::Image pImage, int32_t* pNativeFenceFd) const;
+#endif   /*VK_USE_PLATFORM_OHOS_KHR*/
+
       //=== VK_EXT_debug_utils ===
 
       void beginDebugUtilsLabelEXT( const VULKAN_HPP_NAMESPACE::DebugUtilsLabelEXT & labelInfo ) const VULKAN_HPP_NOEXCEPT;
@@ -15142,6 +15186,30 @@ namespace VULKAN_HPP_NAMESPACE
       return static_cast<VULKAN_HPP_NAMESPACE::Result>( result );
     }
 
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+    VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE VULKAN_HPP_NAMESPACE::Result Queue::queueSignalReleaseImageOHOS(int32_t waitSemaphoreCount, 
+            VULKAN_HPP_NAMESPACE::Semaphore *pWaitSemaphores, VULKAN_HPP_NAMESPACE::Image pImage, int32_t* pNativeFenceFd) const
+    {
+      VULKAN_HPP_ASSERT( getDispatcher()->vkQueueSignalReleaseImageOHOS && "Function <vkQueueSignalReleaseImageOHOS> requires <VK_KHR_external_semaphore_fd>" );
+      
+      VkSemaphore *semaphores;
+      semaphores = new VkSemaphore[waitSemaphoreCount];
+      for (int i = 0; i < waitSemaphoreCount; i++) {
+        semaphores[i] = static_cast<VkSemaphore>(pWaitSemaphores[i]);
+      }
+
+      VULKAN_HPP_NAMESPACE::Result result = static_cast<VULKAN_HPP_NAMESPACE::Result>(
+        getDispatcher()->vkQueueSignalReleaseImageOHOS( static_cast<VkQueue>( m_queue ), waitSemaphoreCount, 
+          semaphores, 
+          static_cast<VkImage>( pImage ), 
+          pNativeFenceFd));
+      
+      free(semaphores);
+
+      return static_cast<VULKAN_HPP_NAMESPACE::Result>( result );
+    }
+#endif   /*VK_USE_PLATFORM_OHOS_KHR*/
+
     VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE VULKAN_HPP_NAMESPACE::DeviceGroupPresentCapabilitiesKHR Device::getGroupPresentCapabilitiesKHR() const
     {
       VULKAN_HPP_ASSERT( getDispatcher()->vkGetDeviceGroupPresentCapabilitiesKHR &&
@@ -17772,6 +17840,53 @@ namespace VULKAN_HPP_NAMESPACE
       return buffer;
     }
 #  endif /*VK_USE_PLATFORM_ANDROID_KHR*/
+
+#  if defined( VK_USE_PLATFORM_OHOS_KHR )
+    VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE VULKAN_HPP_NAMESPACE::NativeBufferPropertiesOHOS
+                                           Device::getNativeBufferPropertiesOHOS( const struct OH_NativeBuffer* buffer ) const
+    {
+      VULKAN_HPP_ASSERT( getDispatcher()->VkNativeBufferPropertiesOHOS &&
+                         "Function <VkNativeBufferPropertiesOHOS> requires <VK_OHOS_external_memory>" );
+
+      VULKAN_HPP_NAMESPACE::NativeBufferPropertiesOHOS properties;
+      VULKAN_HPP_NAMESPACE::Result result = static_cast<VULKAN_HPP_NAMESPACE::Result>( getDispatcher()->VkNativeBufferPropertiesOHOS(
+        static_cast<VkDevice>( m_device ), &buffer, reinterpret_cast<VkNativeBufferPropertiesOHOS *>( &properties ) ) );
+      resultCheck( result, VULKAN_HPP_NAMESPACE_STRING "::Device::getAndroidHardwareBufferPropertiesANDROID" );
+
+      return properties;
+    }
+
+    template <typename X, typename Y, typename... Z>
+    VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE VULKAN_HPP_NAMESPACE::StructureChain<X, Y, Z...>
+                                           Device::getNativeBufferPropertiesOHOS( const struct OH_NativeBuffer* buffer ) const
+    {
+      VULKAN_HPP_ASSERT( getDispatcher()->vkGetNativeBufferPropertiesOHOS &&
+                         "Function <vkGetNativeBufferPropertiesOHOS> requires <VK_OHOS_external_memory>" );
+
+      StructureChain<X, Y, Z...>                                     structureChain;
+      VULKAN_HPP_NAMESPACE::NativeBufferPropertiesOHOS & properties =
+        structureChain.template get<VULKAN_HPP_NAMESPACE::NativeBufferPropertiesOHOS>();
+      VULKAN_HPP_NAMESPACE::Result result = static_cast<VULKAN_HPP_NAMESPACE::Result>( getDispatcher()->VkNativeBufferPropertiesOHOS(
+        static_cast<VkDevice>( m_device ), &buffer, reinterpret_cast<VkNativeBufferPropertiesOHOS *>( &properties ) ) );
+      resultCheck( result, VULKAN_HPP_NAMESPACE_STRING "::Device::getAndroidHardwareBufferPropertiesANDROID" );
+
+      return structureChain;
+    }
+
+    VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE struct OH_NativeBuffer *
+      Device::getMemoryNativeBufferOHOS( const VULKAN_HPP_NAMESPACE::MemoryGetNativeBufferInfoOHOS & info ) const
+    {
+      VULKAN_HPP_ASSERT( getDispatcher()->vkGetMemoryNativeBufferOHOS &&
+                         "Function <vkGetMemoryNativeBufferOHOS> requires <VK_OHOS_external_memory>" );
+
+      struct OH_NativeBuffer *     buffer;
+      VULKAN_HPP_NAMESPACE::Result result = static_cast<VULKAN_HPP_NAMESPACE::Result>( getDispatcher()->vkGetMemoryNativeBufferOHOS(
+        static_cast<VkDevice>( m_device ), reinterpret_cast<const VkMemoryGetNativeBufferInfoOHOS *>( &info ), &buffer ) );
+      resultCheck( result, VULKAN_HPP_NAMESPACE_STRING "::Device::getMemoryNativeBufferOHOS" );
+
+      return buffer;
+    }
+#  endif /*VK_USE_PLATFORM_OHOS_KHR*/
 
 #  if defined( VK_ENABLE_BETA_EXTENSIONS )
     //=== VK_AMDX_shader_enqueue ===
