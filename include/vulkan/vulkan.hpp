@@ -9,6 +9,7 @@
 #define VULKAN_HPP
 
 #include <vulkan/vulkan_hpp_macros.hpp>
+#include "vulkan/vulkan_core.h"
 
 #if defined( VULKAN_HPP_ENABLE_STD_MODULE ) && defined( VULKAN_HPP_STD_MODULE )
 #  include <cassert>
@@ -2646,6 +2647,13 @@ namespace VULKAN_HPP_NAMESPACE
         return ::vkQueuePresentKHR( queue, pPresentInfo );
       }
 
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+      VkResult vkQueueSignalReleaseImageOHOS( VkQueue queue, uint32_t waitSemaphoreCount, const VkSemaphore* pWaitSemaphores, VkImage image, int32_t* pNativeFenceFd ) const VULKAN_HPP_NOEXCEPT
+      {
+        return ::vkQueueSignalReleaseImageOHOS( queue, waitSemaphoreCount,  pWaitSemaphores, image, pNativeFenceFd);
+      }
+#endif   /*VK_USE_PLATFORM_OHOS_KHR*/
+
       VkResult vkGetDeviceGroupPresentCapabilitiesKHR( VkDevice                              device,
                                                        VkDeviceGroupPresentCapabilitiesKHR * pDeviceGroupPresentCapabilities ) const VULKAN_HPP_NOEXCEPT
       {
@@ -3779,6 +3787,24 @@ namespace VULKAN_HPP_NAMESPACE
         return ::vkGetMemoryAndroidHardwareBufferANDROID( device, pInfo, pBuffer );
       }
 #  endif /*VK_USE_PLATFORM_ANDROID_KHR*/
+
+#  if defined( VK_USE_PLATFORM_OHOS_KHR )
+    //=== VK_OHOS_external_memory ===
+
+    VkResult vkGetNativeBufferPropertiesOHOS( VkDevice                                   device,
+                                                          const struct OH_NativeBuffer*     buffer,
+                                                          VkNativeBufferPropertiesOHOS* pProperties ) const VULKAN_HPP_NOEXCEPT
+    {
+      return ::vkGetNativeBufferPropertiesOHOS( device, buffer, pProperties );
+    }
+
+    VkResult vkGetMemoryNativeBufferOHOS( VkDevice                                            device,
+                                                      const VkMemoryGetNativeBufferInfoOHOS * pInfo,
+                                                      struct OH_NativeBuffer**                pBuffer ) const VULKAN_HPP_NOEXCEPT
+    {
+      return ::vkGetMemoryNativeBufferOHOS( device, pInfo, pBuffer );
+    }
+#  endif /*VK_USE_PLATFORM_OHOS_KHR*/
 
 #  if defined( VK_ENABLE_BETA_EXTENSIONS )
       //=== VK_AMDX_shader_enqueue ===
@@ -12607,6 +12633,28 @@ namespace VULKAN_HPP_NAMESPACE
   };
 #  endif /*VK_USE_PLATFORM_ANDROID_KHR*/
 
+
+#  if defined( VK_USE_PLATFORM_OHOS_KHR )
+  template <>
+  struct StructExtends<ExternalFormatOHOS, SamplerYcbcrConversionCreateInfo>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  template <>
+  struct StructExtends<NativeBufferFormatPropertiesOHOS, NativeBufferPropertiesOHOS>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+#  endif /*VK_USE_PLATFORM_OHOS_KHR*/
+
+
 #  if defined( VK_ENABLE_BETA_EXTENSIONS )
   //=== VK_AMDX_shader_enqueue ===
   template <>
@@ -19807,6 +19855,10 @@ namespace VULKAN_HPP_NAMESPACE
       PFN_vkGetPhysicalDevicePresentRectanglesKHR vkGetPhysicalDevicePresentRectanglesKHR = 0;
       PFN_vkAcquireNextImage2KHR                  vkAcquireNextImage2KHR                  = 0;
 
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+      PFN_vkQueueSignalReleaseImageOHOS           vkQueueSignalReleaseImageOHOS           = 0;
+#endif   /*VK_USE_PLATFORM_OHOS_KHR*/
+
       //=== VK_KHR_display ===
       PFN_vkGetPhysicalDeviceDisplayPropertiesKHR      vkGetPhysicalDeviceDisplayPropertiesKHR      = 0;
       PFN_vkGetPhysicalDeviceDisplayPlanePropertiesKHR vkGetPhysicalDeviceDisplayPlanePropertiesKHR = 0;
@@ -20123,6 +20175,15 @@ namespace VULKAN_HPP_NAMESPACE
       PFN_dummy vkGetAndroidHardwareBufferPropertiesANDROID_placeholder = 0;
       PFN_dummy vkGetMemoryAndroidHardwareBufferANDROID_placeholder     = 0;
 #endif /*VK_USE_PLATFORM_ANDROID_KHR*/
+
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+    //=== VK_OHOS_external_memory ===
+    PFN_vkGetNativeBufferPropertiesOHOS vkGetNativeBufferPropertiesOHOS     = 0;
+    PFN_vkGetMemoryNativeBufferOHOS vkGetMemoryNativeBufferOHOS     = 0;
+#else
+    PFN_dummy vkGetNativeBufferPropertiesOHOS_placeholder       = 0;
+    PFN_dummy vkGetMemoryNativeBufferOHOS_placeholder       = 0;
+#endif /*VK_USE_PLATFORM_OHOS_KHR*/
 
 #if defined( VK_ENABLE_BETA_EXTENSIONS )
       //=== VK_AMDX_shader_enqueue ===
@@ -21155,6 +21216,10 @@ namespace VULKAN_HPP_NAMESPACE
           PFN_vkGetPhysicalDevicePresentRectanglesKHR( vkGetInstanceProcAddr( instance, "vkGetPhysicalDevicePresentRectanglesKHR" ) );
         vkAcquireNextImage2KHR = PFN_vkAcquireNextImage2KHR( vkGetInstanceProcAddr( instance, "vkAcquireNextImage2KHR" ) );
 
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+        vkQueueSignalReleaseImageOHOS = PFN_vkQueueSignalReleaseImageOHOS( vkGetInstanceProcAddr( instance, "vkQueueSignalReleaseImageOHOS" ));
+#endif   /*VK_USE_PLATFORM_OHOS_KHR*/
+
         //=== VK_KHR_display ===
         vkGetPhysicalDeviceDisplayPropertiesKHR =
           PFN_vkGetPhysicalDeviceDisplayPropertiesKHR( vkGetInstanceProcAddr( instance, "vkGetPhysicalDeviceDisplayPropertiesKHR" ) );
@@ -21523,6 +21588,14 @@ namespace VULKAN_HPP_NAMESPACE
         vkGetMemoryAndroidHardwareBufferANDROID =
           PFN_vkGetMemoryAndroidHardwareBufferANDROID( vkGetInstanceProcAddr( instance, "vkGetMemoryAndroidHardwareBufferANDROID" ) );
 #endif /*VK_USE_PLATFORM_ANDROID_KHR*/
+
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+      //=== VK_OHOS_external_memory ===
+      vkGetNativeBufferPropertiesOHOS =
+        PFN_vkGetNativeBufferPropertiesOHOS( vkGetInstanceProcAddr( instance, "vkGetNativeBufferPropertiesOHOS" ) );
+      vkGetMemoryNativeBufferOHOS =
+        PFN_vkGetMemoryNativeBufferOHOS( vkGetInstanceProcAddr( instance, "vkGetMemoryNativeBufferOHOS" ) );
+#endif /*VK_USE_PLATFORM_OHOS_KHR*/
 
 #if defined( VK_ENABLE_BETA_EXTENSIONS )
         //=== VK_AMDX_shader_enqueue ===
@@ -22650,6 +22723,10 @@ namespace VULKAN_HPP_NAMESPACE
           PFN_vkGetDeviceGroupSurfacePresentModesKHR( vkGetDeviceProcAddr( device, "vkGetDeviceGroupSurfacePresentModesKHR" ) );
         vkAcquireNextImage2KHR = PFN_vkAcquireNextImage2KHR( vkGetDeviceProcAddr( device, "vkAcquireNextImage2KHR" ) );
 
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+        vkQueueSignalReleaseImageOHOS = PFN_vkQueueSignalReleaseImageOHOS( vkGetDeviceProcAddr( device, "vkQueueSignalReleaseImageOHOS" ));
+#endif   /*VK_USE_PLATFORM_OHOS_KHR*/
+
         //=== VK_KHR_display_swapchain ===
         vkCreateSharedSwapchainsKHR = PFN_vkCreateSharedSwapchainsKHR( vkGetDeviceProcAddr( device, "vkCreateSharedSwapchainsKHR" ) );
 
@@ -22853,6 +22930,14 @@ namespace VULKAN_HPP_NAMESPACE
         vkGetMemoryAndroidHardwareBufferANDROID =
           PFN_vkGetMemoryAndroidHardwareBufferANDROID( vkGetDeviceProcAddr( device, "vkGetMemoryAndroidHardwareBufferANDROID" ) );
 #endif /*VK_USE_PLATFORM_ANDROID_KHR*/
+
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+      //=== VK_OHOS_external_memory ===
+      vkGetNativeBufferPropertiesOHOS =
+        PFN_vkGetNativeBufferPropertiesOHOS( vkGetDeviceProcAddr( device, "vkGetNativeBufferPropertiesOHOS" ) );
+      vkGetMemoryNativeBufferOHOS =
+        PFN_vkGetMemoryNativeBufferOHOS( vkGetDeviceProcAddr( device, "vkGetMemoryNativeBufferOHOS" ) );
+#endif /*VK_USE_PLATFORM_OHOS_KHR*/
 
 #if defined( VK_ENABLE_BETA_EXTENSIONS )
         //=== VK_AMDX_shader_enqueue ===

@@ -8,9 +8,7 @@
 #ifndef VULKAN_FUNCS_HPP
 #define VULKAN_FUNCS_HPP
 
-// include-what-you-use: make sure, vulkan.hpp is used by code-completers
-// IWYU pragma: private, include "vulkan/vulkan.hpp"
-
+#include "vulkan/vulkan_handles.hpp"
 namespace VULKAN_HPP_NAMESPACE
 {
 
@@ -9511,6 +9509,34 @@ namespace VULKAN_HPP_NAMESPACE
 
   // wrapper function for command vkGetDeviceGroupPresentCapabilitiesKHR, see
   // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetDeviceGroupPresentCapabilitiesKHR.html
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+template <typename Dispatch>
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE VULKAN_HPP_NAMESPACE::Result Queue::queueSignalReleaseImageOHOS(int32_t waitSemaphoreCount,
+            VULKAN_HPP_NAMESPACE::Semaphore *pWaitSemaphores, VULKAN_HPP_NAMESPACE::Image pImage, int32_t* pNativeFenceFd, Dispatch const &d ) const
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+#  if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
+    VULKAN_HPP_ASSERT( d.vkQueueSignalReleaseImageOHOS && "Function <vkQueueSignalReleaseImageOHOS> requires <VK_KHR_external_semaphore_fd>" );
+#  endif
+
+    VkSemaphore *semaphores;
+    semaphores = new VkSemaphore[waitSemaphoreCount];
+    for (int i = 0; i < waitSemaphoreCount; i++) {
+      semaphores[i] = static_cast<VkSemaphore>(pWaitSemaphores[i]);
+    }
+
+
+    VULKAN_HPP_NAMESPACE::Result result =
+      static_cast<VULKAN_HPP_NAMESPACE::Result>( d.vkQueueSignalReleaseImageOHOS( m_queue, waitSemaphoreCount,
+        semaphores,
+        static_cast<VkImage>( pImage ),
+        pNativeFenceFd));
+    free(semaphores);
+
+    return static_cast<VULKAN_HPP_NAMESPACE::Result>( result );
+  }
+#endif   /*VK_USE_PLATFORM_OHOS_KHR*/
+
   template <typename Dispatch>
   VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE Result Device::getGroupPresentCapabilitiesKHR( DeviceGroupPresentCapabilitiesKHR * pDeviceGroupPresentCapabilities,
                                                                                         Dispatch const &                    d ) const VULKAN_HPP_NOEXCEPT
@@ -16305,6 +16331,82 @@ namespace VULKAN_HPP_NAMESPACE
   }
 #  endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
 #endif   /*VK_USE_PLATFORM_ANDROID_KHR*/
+
+#if defined( VK_USE_PLATFORM_OHOS_KHR )
+  //=== VK_OHOS_external_memory ===
+
+  template <typename Dispatch>
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE Result
+    Device::getNativeBufferPropertiesOHOS( const struct OH_NativeBuffer *                                 buffer,
+                                                       VULKAN_HPP_NAMESPACE::NativeBufferPropertiesOHOS * pProperties,
+                                                       Dispatch const &                                               d ) const VULKAN_HPP_NOEXCEPT
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+    return static_cast<Result>(
+      d.vkGetNativeBufferPropertiesOHOS( m_device, buffer, reinterpret_cast<VkNativeBufferPropertiesOHOS *>( pProperties ) ) );
+  }
+
+#  ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
+  template <typename Dispatch>
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE typename ResultValueType<VULKAN_HPP_NAMESPACE::NativeBufferPropertiesOHOS>::type
+                       Device::getNativeBufferPropertiesOHOS( const struct OH_NativeBuffer & buffer, Dispatch const & d ) const
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+#    if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
+    VULKAN_HPP_ASSERT( d.vkGetNativeBufferPropertiesOHOS &&
+                       "Function <getNativeBufferPropertiesOHOS> requires <VK_OHOS_external_memory>" );
+#    endif
+
+    VULKAN_HPP_NAMESPACE::NativeBufferPropertiesOHOS properties;
+    VULKAN_HPP_NAMESPACE::Result                                 result = static_cast<VULKAN_HPP_NAMESPACE::Result>(
+      d.vkGetNativeBufferPropertiesOHOS( m_device, &buffer, reinterpret_cast<VkNativeBufferPropertiesOHOS *>( &properties ) ) );
+    VULKAN_HPP_NAMESPACE::detail::resultCheck( result, VULKAN_HPP_NAMESPACE_STRING "::Device::getNativeBufferPropertiesOHOS" );
+
+    return VULKAN_HPP_NAMESPACE::detail::createResultValueType( result, properties );
+  }
+
+  template <typename X, typename Y, typename... Z, typename Dispatch>
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE typename ResultValueType<VULKAN_HPP_NAMESPACE::StructureChain<X, Y, Z...>>::type
+                       Device::getNativeBufferPropertiesOHOS( const struct OH_NativeBuffer & buffer, Dispatch const & d ) const
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+#    if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
+    VULKAN_HPP_ASSERT( d.vkGetNativeBufferPropertiesOHOS &&
+                       "Function <vkGetNativeBufferPropertiesOHOS> requires <VK_OHOS_external_memory>" );
+#    endif
+
+    StructureChain<X, Y, Z...>                                     structureChain;
+    VULKAN_HPP_NAMESPACE::NativeBufferPropertiesOHOS & properties =
+      structureChain.template get<VULKAN_HPP_NAMESPACE::NativeBufferPropertiesOHOS>();
+    VULKAN_HPP_NAMESPACE::Result result = static_cast<VULKAN_HPP_NAMESPACE::Result>(
+      d.vkGetNativeBufferPropertiesOHOS( m_device, &buffer, reinterpret_cast<VkNativeBufferPropertiesOHOS *>( &properties ) ) );
+    VULKAN_HPP_NAMESPACE::detail::resultCheck( result, VULKAN_HPP_NAMESPACE_STRING "::Device::getNativeBufferPropertiesOHOS" );
+
+    return VULKAN_HPP_NAMESPACE::detail::createResultValueType( result, structureChain );
+  }
+#  endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
+
+#  ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
+  template <typename Dispatch>
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE typename ResultValueType<struct OH_NativeBuffer *>::type
+    Device::getMemoryNativeBufferOHOS( const VULKAN_HPP_NAMESPACE::MemoryGetNativeBufferInfoOHOS & info, Dispatch const & d ) const
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+#    if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
+    VULKAN_HPP_ASSERT( d.vkGetMemoryNativeBufferOHOS &&
+                       "Function <vkGetMemoryNativeBufferOHOS> requires <VK_OHOS_external_memory>" );
+#    endif
+
+    struct OH_NativeBuffer *     buffer;
+    VULKAN_HPP_NAMESPACE::Result result = static_cast<VULKAN_HPP_NAMESPACE::Result>(
+      d.vkGetMemoryNativeBufferOHOS( m_device, reinterpret_cast<const VkMemoryGetNativeBufferInfoOHOS *>( &info ), &buffer ) );
+    VULKAN_HPP_NAMESPACE::detail::resultCheck( result, VULKAN_HPP_NAMESPACE_STRING "::Device::getMemoryNativeBufferOHOS" );
+
+    return VULKAN_HPP_NAMESPACE::detail::createResultValueType( result, buffer );
+  }
+#  endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
+#endif   /*VK_USE_PLATFORM_OHOS_KHR*/
+
 
 #if defined( VK_ENABLE_BETA_EXTENSIONS )
   //=== VK_AMDX_shader_enqueue ===
